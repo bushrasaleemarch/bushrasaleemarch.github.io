@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project | Ar. Bushra Saleem</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="top" id="top">
+  <a href="index.html" class="mark" aria-label="Bushra Saleem, home">Bushra Saleem<i>.</i></a>
+  <nav class="menu" aria-label="Main"><a href="projects.html" aria-current="page">Projects</a><a href="about.html">About</a><a href="contact.html">Work with me</a></nav>
+  <button class="burger" id="burger" aria-expanded="false" aria-controls="overlay">Menu</button>
+</header>
+
+<main>
+  <section class="ph wrap">
+    <div class="ph-row"><h1 id="ptitle"></h1><span class="lbl" id="pcat"></span></div>
+    <dl class="ph-meta" id="pmeta"></dl>
+  </section>
+
+  <button class="bleed" id="phero" aria-label="View cover image full size"></button>
+
+  <section class="wrap txt lede rv"><div class="k"><span>00</span><em>Overview</em></div><div class="body"><p id="psum"></p></div></section>
+
+  <div id="pstory"></div>
+
+  <section class="sec moodsec" id="moodboard"><div class="wrap">
+    <div class="shead rv"><div><span class="lbl">Moodboard</span><h2>Colour, material <span class="ol">&amp; light.</span></h2></div><p>The palette, textures and details that guided every room, taken from the final design.</p></div>
+    <div class="mood rv" id="pmood"></div>
+  </div></section>
+
+  <section class="sec" style="padding-bottom:0">
+    <div class="wrap railhead shead rv">
+      <div><span class="lbl">Plans &amp; drawings</span><h2>Planned before <span class="ol">rendered.</span></h2></div>
+      <div class="rail-ctl"><button id="rl" aria-label="Scroll drawings left">←</button><button id="rr" aria-label="Scroll drawings right">→</button></div>
+    </div>
+    <div class="rail" id="pplans"></div>
+  </section>
+
+  <section class="sec">
+    <div class="wrap shead rv"><div><span class="lbl" id="roomslbl">Room by room</span><h2 id="roomsh">The finished spaces.</h2></div><p>Open any view to see it full size.</p></div>
+    <div class="rooms" id="prooms"></div>
+  </section>
+
+  <div class="wrap"><a class="next" id="pnext" href="projects.html"></a></div>
+</main>
+
+<footer class="foot" id="foot"></footer>
+
+<script src="projects.js"></script>
+<script src="site.js"></script>
+<script>
+{
+  initChrome(); addLightbox();
+  const slug = new URLSearchParams(location.search).get('p');
+  const i = Math.max(0, PROJECTS.findIndex(x => x.slug === slug));
+  const p = PROJECTS[i];
+  const cat = CATS.find(c => c.id === p.cat).name;
+  const src = n => imgPath(p, n);
+  const board = !!p.board;
+  const isBoard = isBoardImg;
+  document.title = p.title + ' | Ar. Bushra Saleem';
+  document.querySelector('meta[name=viewport]').insertAdjacentHTML('afterend', `<meta name="description" content="${p.summary.replace(/"/g, '&quot;')}">`);
+
+  $('ptitle').textContent = p.title;
+  $('pcat').textContent = cat;
+  $('pmeta').innerHTML = p.facts.map(f => `<div><dt>${f[0]}</dt><dd>${f[1]}</dd></div>`).join('');
+  $('psum').textContent = p.summary;
+  $('phero').innerHTML = `<img src="${src(p.hero)}" alt="${p.title}, cover view">`;
+  if (board) $('phero').classList.add('board');
+
+  // One lightbox list for every image on the page
+  const all = [];
+  const add = (n, title) => { all.push({ src: src(n), title, cat: p.title }); return all.length - 1; };
+  const heroI = add(p.hero, p.title);
+  $('phero').onclick = () => lbOpen(all, heroI);
+
+  const heads = ['Where it began', 'The big idea', 'How it works', 'What it is made of'];
+  $('pstory').innerHTML = p.story.map((s, k) => {
+    const li = add(s[2], s[0]);
+    const text = `<section class="wrap txt rv"><div class="k"><span>${String(k + 1).padStart(2, '0')}</span><em>${s[0]}</em></div>
+      <div class="body"><h2>${heads[k] || s[0]}</h2><p>${s[1]}</p></div></section>`;
+    const img = `<img loading="lazy" src="${src(s[2])}" alt="${s[0]}, ${p.title}">`;
+    const pic = k % 2 === 0
+      ? `<button class="bleed rv${isBoard(s[2]) ? ' board' : ''}" data-i="${li}" aria-label="View ${s[0]} image full size">${img}</button>`
+      : `<div class="wrap duo rv"><div class="note"><b>${s[0]}</b><p>${p.title} · ${heads[k] || ''}</p></div>
+         <button class="fig${isBoard(s[2]) ? ' board' : ''}" data-i="${li}" aria-label="View ${s[0]} image full size">${img}</button></div>`;
+    return text + pic;
+  }).join('');
+
+  const tiles = [{ n: p.hero, label: p.title, i: heroI }, ...p.mood.map(x => ({ n: x[0], label: x[1], i: add(x[0], x[1]) }))];
+  $('pmood').innerHTML =
+    tiles.map((t, k) => `<button class="tile t${k + 1}" data-i="${t.i}"><img loading="lazy" src="${src(t.n)}" alt="${t.label}"><span>${t.label}</span></button>`).join('') +
+    `<div class="pal">${p.palette.map(c => `<div class="sw"><i style="background:${c[1]}"></i><b>${c[0]}</b><small>${c[1]}</small></div>`).join('')}</div>
+     <div class="notes"><h3>Materials</h3><ul>${p.materials.map(x => `<li>${x}</li>`).join('')}</ul>
+     <h3>Mood</h3><p class="words">${p.words.join(' <span>·</span> ')}</p></div>`;
+
+  if (!p.plans.length) $('pplans').closest('section').remove();
+  else {
+  $('pplans').innerHTML = p.plans.map(x => { const li = add(x[0], x[1]);
+    return `<button data-i="${li}"><div class="im"><img loading="lazy" src="${src(x[0])}" alt="${x[1]}"></div><span>${x[1]}</span></button>`; }).join('');
+  const rail = $('pplans'), step = () => rail.clientWidth * .6;
+  $('rl').onclick = () => rail.scrollBy({ left: -step(), behavior: 'smooth' });
+  $('rr').onclick = () => rail.scrollBy({ left: step(), behavior: 'smooth' });
+  }
+
+  const RL = { landscape: ['Views', 'The park in 3D.'], heights: ['Unit by unit', 'Every type, in 3D.'], jewel: ['Unit by unit', 'Every type, in 3D.'], linear: ['3D cutaways', 'The house, furnished.'], octagon: ['3D cutaways', 'The estate in 3D.'], lantern: ['Chamber by chamber', 'Every type, in 3D.'] };
+  const rl = RL[p.slug] || RL[p.cat];
+  if (rl) { $('roomslbl').textContent = rl[0]; $('roomsh').textContent = rl[1]; }
+  if (board || p.slug === 'lantern') $('prooms').classList.add('board');
+  $('prooms').innerHTML = p.rooms.map(x => { const li = add(x[0], x[1]);
+    return `<button class="rv" data-i="${li}"><div class="im"><img loading="lazy" src="${src(x[0])}" alt="${x[1]}"></div><span>${x[1]}</span></button>`; }).join('');
+
+  document.querySelectorAll('main [data-i]').forEach(el => el.addEventListener('click', () => lbOpen(all, +el.dataset.i)));
+
+  const nx = PROJECTS[(i + 1) % PROJECTS.length];
+  $('pnext').href = 'project.html?p=' + nx.slug;
+  $('pnext').innerHTML = `<span class="lbl">Next project</span><div class="np"><b>${nx.title}</b>${ARROW}</div><img src="${imgPath(nx, nx.hero)}" alt="">`;
+
+  initReveal();
+}
+</script>
+</body>
+</html>

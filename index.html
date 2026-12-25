@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ar. Bushra Saleem | Architect &amp; Interior Designer</title>
+<meta name="description" content="Portfolio of Ar. Bushra Saleem, architect and interior designer: residential interiors, apartment towers, healthcare and landscape projects, each told as a complete design story.">
+<script>if(!sessionStorage.getItem('bs-intro')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('js-intro')</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="intro" id="intro" aria-hidden="true">Bushra Saleem<i>.</i></div>
+
+<header class="top light" id="top">
+  <a href="index.html" class="mark" aria-label="Bushra Saleem, home">Bushra Saleem<i>.</i></a>
+  <nav class="menu" aria-label="Main"><a href="projects.html">Projects</a><a href="about.html">About</a><a href="contact.html">Work with me</a></nav>
+  <button class="burger" id="burger" aria-expanded="false" aria-controls="overlay">Menu</button>
+</header>
+
+<main class="home" id="home" aria-roledescription="carousel" aria-label="Selected projects">
+  <h1 class="sr">Ar. Bushra Saleem, architect and interior designer. Spaces designed around the art of living.</h1>
+  <div id="slides"></div>
+  <div class="htitle" id="htitle"><a id="hlink" href="projects.html"><span id="hname">Selected work</span></a></div>
+  <p class="hsub" id="hsub" aria-live="polite"></p>
+  <div class="hbar">
+    <div class="social"></div>
+    <div class="dots" id="dots"></div>
+    <a class="allp" href="projects.html">All projects <svg viewBox="0 0 30 30" aria-hidden="true"><rect x=".6" y=".6" width="28.8" height="28.8"/><path d="M15 .6v28.8M.6 15h28.8"/></svg></a>
+  </div>
+</main>
+
+<script src="projects.js"></script>
+<script src="site.js"></script>
+<script>
+{
+  initChrome();
+  const rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Intro curtain, once per visit
+  if (document.documentElement.classList.contains('js-intro')) {
+    sessionStorage.setItem('bs-intro', '1');
+    setTimeout(() => $('intro').classList.add('go'), 900);
+    setTimeout(() => document.documentElement.classList.remove('js-intro'), 2000);
+  }
+
+  const S = ['honeyoak', 'golden', 'arched', 'blush', 'contrast', 'double', 'lantern', 'park'].map(s => PROJECTS.find(p => p.slug === s));
+  const catName = p => CATS.find(c => c.id === p.cat).name;
+  const pad = n => String(n).padStart(2, '0');
+  $('slides').innerHTML = S.map((p, i) => `<div class="slide${i ? '' : ' on'}"><img src="${imgPath(p, p.hero)}" alt=""></div>`).join('');
+  $('dots').innerHTML = S.map((p, i) => `<button aria-label="Show ${p.title}"${i ? '' : ' class="on" aria-current="true"'}></button>`).join('');
+  const slides = [...$('slides').children], dots = [...$('dots').children];
+
+  function fit() {
+    const sp = $('hname');
+    if (innerWidth <= 760) { sp.style.fontSize = ''; return; }
+    sp.style.fontSize = '100px';
+    const avail = $('htitle').clientWidth - 80;
+    sp.style.fontSize = Math.min(180, 100 * avail / sp.offsetWidth) + 'px';
+  }
+  function set(n) {
+    const p = S[n];
+    $('hname').textContent = p.title;
+    $('hlink').href = 'project.html?p=' + p.slug;
+    $('hsub').innerHTML = `<b>${pad(n + 1)} / ${pad(S.length)}</b> &nbsp;·&nbsp; ${catName(p)} · ${p.tag}`;
+    fit();
+  }
+
+  let cur = 0, timer = null, last = 0;
+  function go(n) {
+    n = (n + S.length) % S.length;
+    if (n === cur) return;
+    slides[cur].classList.remove('on'); slides[n].classList.add('on');
+    dots.forEach((d, i) => { d.classList.toggle('on', i === n); i === n ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current'); });
+    $('htitle').classList.add('out'); $('hsub').classList.add('out');
+    setTimeout(() => { set(n); $('htitle').classList.remove('out'); $('hsub').classList.remove('out'); }, rm ? 0 : 480);
+    cur = n; play();
+  }
+  function play() { clearInterval(timer); if (!rm) timer = setInterval(() => go(cur + 1), 6500); }
+
+  dots.forEach((d, i) => d.onclick = () => go(i));
+  // Scroll, swipe or arrow keys move between projects
+  $('home').addEventListener('wheel', e => {
+    if (Math.abs(e.deltaY) < 8 || Date.now() - last < 1100) return;
+    last = Date.now(); go(cur + (e.deltaY > 0 ? 1 : -1));
+  }, { passive: true });
+  let tx = 0, ty = 0;
+  $('home').addEventListener('touchstart', e => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive: true });
+  $('home').addEventListener('touchend', e => {
+    const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) > 50) go(cur + ((Math.abs(dx) > Math.abs(dy) ? dx : dy) < 0 ? 1 : -1));
+  });
+  addEventListener('keydown', e => {
+    if (document.body.classList.contains('menu-open')) return;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') go(cur + 1);
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') go(cur - 1);
+  });
+
+  set(0); play();
+  addEventListener('resize', fit);
+  if (document.fonts) document.fonts.ready.then(fit);
+}
+</script>
+</body>
+</html>

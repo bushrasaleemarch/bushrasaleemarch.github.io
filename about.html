@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About | Ar. Bushra Saleem</title>
+<meta name="description" content="Ar. Bushra Saleem is an architect and interior designer working across private homes, apartment towers, medical buildings and parks.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="top" id="top">
+  <a href="index.html" class="mark" aria-label="Bushra Saleem, home">Bushra Saleem<i>.</i></a>
+  <nav class="menu" aria-label="Main"><a href="projects.html">Projects</a><a href="about.html" aria-current="page">About</a><a href="contact.html">Work with me</a></nav>
+  <button class="burger" id="burger" aria-expanded="false" aria-controls="overlay">Menu</button>
+</header>
+
+<main>
+  <section class="wrap ah">
+    <span class="lbl">About</span>
+    <h1>An architect's eye, <em>a visualiser's finish.</em></h1>
+  </section>
+
+  <section class="wrap about-grid">
+    <figure class="rv"><img src="img/render-classic-bedroom.jpg" alt="Classic bedroom render by Bushra Saleem"></figure>
+    <div class="body rv">
+      <p>I'm an architect and interior designer working across private homes, apartment towers, medical buildings and parks, with a focus on interiors that feel calm, warm and made to last.</p>
+      <p>My workflow is complete: concept and planning, AutoCAD drawings, colour presentation sheets, sections and elevations, then 3ds Max and V-Ray renders, all presented on clean, consistent boards that read as one story.</p>
+      <p>The space you approve on screen is the space that gets built.</p>
+      <div class="tools"><span>AutoCAD</span><span>3ds Max</span><span>V-Ray</span><span>Photoshop</span><span>SketchUp</span><span>English · Urdu</span></div>
+    </div>
+  </section>
+
+  <section class="sec"><div class="wrap">
+    <p class="stmt rv">Design is more than aesthetics. It is <em>how light falls on stone,</em> how a room welcomes you, and how a plan becomes a home that still feels right years later.</p>
+    <div class="stats rv"><div><b>25+</b><span>Projects designed and visualised</span></div><div><b>4</b><span>Disciplines: interiors, residential, commercial, landscape</span></div><div><b>8</b><span>Projects told as full design stories</span></div></div>
+  </div></section>
+
+  <section class="sec" style="padding-top:0"><div class="wrap">
+    <div class="shead rv"><div><span class="lbl">Process</span><h2>How a project <span class="ol">comes together.</span></h2></div><p>Not just finished renders: the thinking, plans and detailing that prove a design can be built.</p></div>
+    <div class="steps" id="steps"></div>
+  </div></section>
+</main>
+
+<footer class="foot" id="foot"></footer>
+
+<script src="site.js"></script>
+<script>
+{
+  initChrome();
+  const T = [
+    ['Brief', 'Plans, photos and references, with scope, price and timeline agreed up front.'],
+    ['Concept', 'Layout options with mood, material and colour direction.'],
+    ['Planning', 'Dimensioned AutoCAD plans, sections and elevations.'],
+    ['Detailing', 'Wall elevations, ceiling plans, joinery and custom furniture details.'],
+    ['Rendering', 'Photoreal 3D views from several angles, in day and evening light.'],
+    ['Presentation', 'Everything on consistent boards, ready for approval and site.']
+  ];
+  $('steps').innerHTML = T.map((s, k) => `<div class="step rv"><span class="no">${String(k + 1).padStart(3, '0')}</span><h3>${s[0]}</h3><p>${s[1]}</p></div>`).join('');
+  initReveal();
+}
+</script>
+</body>
+</html>

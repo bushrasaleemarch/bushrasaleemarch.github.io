@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Projects | Ar. Bushra Saleem</title>
+<meta name="description" content="Interiors, residential towers, healthcare and landscape projects by Ar. Bushra Saleem, each told as a design story with moodboards, plans and 3D renders.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body class="on-split">
+
+<header class="top" id="top">
+  <a href="index.html" class="mark" aria-label="Bushra Saleem, home">Bushra Saleem<i>.</i></a>
+  <nav class="menu" aria-label="Main"><a href="projects.html" aria-current="page">Projects</a><a href="about.html">About</a><a href="contact.html">Work with me</a></nav>
+  <button class="burger" id="burger" aria-expanded="false" aria-controls="overlay">Menu</button>
+</header>
+
+<main>
+  <section class="split">
+    <div class="pl-left">
+      <svg class="deco" viewBox="0 0 600 760" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
+        <path d="M40 760V300a260 260 0 0 1 520 0v460"/><path d="M100 760V300a200 200 0 0 1 400 0v460"/><path d="M160 760V300a140 140 0 0 1 280 0v460"/>
+      </svg>
+      <div class="pl-intro">
+        <h1>Selected projects</h1>
+        <p>Every project is told as a design story: the brief, the idea, the moodboard, the plans and every room.</p>
+      </div>
+      <div class="filt" id="filt" role="group" aria-label="Filter projects by category"></div>
+      <div class="plist" id="plist"></div>
+    </div>
+    <div class="pl-right" id="pright" aria-hidden="true"><div class="pl-cap" id="pcap"></div></div>
+  </section>
+
+  <section class="sec arch-sec" id="archive"><div class="wrap">
+    <div class="shead rv"><div><span class="lbl">Archive</span><h2>Drawings &amp; boards</h2></div><p>Section boards, flats, commercial plans and landscape schemes from other projects. Open any to see it full size.</p></div>
+    <div class="filt" id="afilt" role="group" aria-label="Filter archive">
+      <button class="on" data-f="all">All</button><button data-f="interior">Interiors</button><button data-f="sections">Cross sections</button><button data-f="flats">Flats</button><button data-f="commercial">Commercial</button><button data-f="landscape">Landscape</button>
+    </div>
+    <div class="arch" id="arch"></div>
+  </div></section>
+</main>
+
+<footer class="foot" id="foot"></footer>
+
+<script src="projects.js"></script>
+<script src="site.js"></script>
+<script>
+{
+  initChrome(); addLightbox();
+  const isBoard = p => !!p.board;
+  const catName = id => CATS.find(c => c.id === id).name;
+
+  // Filters with counts
+  $('filt').innerHTML = `<button class="on" data-f="all">All<sup>${PROJECTS.length}</sup></button>` +
+    CATS.map(c => `<button data-f="${c.id}">${c.name}<sup>${PROJECTS.filter(p => p.cat === c.id).length}</sup></button>`).join('');
+
+  // Numbered list, grouped by category
+  let html = '', k = 0;
+  CATS.forEach(c => {
+    html += `<div class="pg" data-cat="${c.id}">${c.name}</div>`;
+    PROJECTS.forEach((p, i) => {
+      if (p.cat !== c.id) return;
+      html += `<a class="pi" href="project.html?p=${p.slug}" data-cat="${p.cat}" data-k="${i}">
+        <span class="no">${String(++k).padStart(3, '0')}</span>
+        <span class="nm"><b>${p.title}</b><small>${p.tag}</small></span>${ARROW}
+        <img class="th${isBoard(p) ? ' board' : ''}" loading="lazy" src="${imgPath(p, p.hero)}" alt=""></a>`;
+    });
+  });
+  $('plist').innerHTML = html;
+  $('pright').insertAdjacentHTML('afterbegin', PROJECTS.map((p, i) => `<img data-k="${i}" class="${isBoard(p) ? 'board' : ''}" src="${imgPath(p, p.hero)}" alt="">`).join(''));
+
+  const items = [...document.querySelectorAll('.pi')];
+  const pics = [...$('pright').querySelectorAll('img')];
+  let hoverT = 0;
+  function activate(el) {
+    items.forEach(x => x.classList.toggle('on', x === el));
+    const k = +el.dataset.k, p = PROJECTS[k];
+    pics.forEach(im => im.classList.toggle('on', +im.dataset.k === k));
+    $('pcap').innerHTML = `<span>${catName(p.cat)}</span><span>${p.facts[0][1]}</span>`;
+  }
+  items.forEach(el => {
+    el.addEventListener('mouseenter', () => { hoverT = Date.now(); activate(el); });
+    el.addEventListener('focus', () => activate(el));
+  });
+  // While scrolling, the item crossing the middle of the screen becomes active
+  const io = new IntersectionObserver(es => {
+    if (Date.now() - hoverT < 600) return;
+    es.forEach(e => { if (e.isIntersecting) activate(e.target); });
+  }, { rootMargin: '-48% 0px -48% 0px' });
+  items.forEach(el => io.observe(el));
+  activate(items[0]);
+
+  $('filt').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const f = b.dataset.f;
+    [...$('filt').children].forEach(x => x.classList.toggle('on', x === b));
+    document.querySelectorAll('.pi,.pg').forEach(x => x.classList.toggle('hide', f !== 'all' && x.dataset.cat !== f));
+    const first = items.find(x => !x.classList.contains('hide')); if (first) activate(first);
+  });
+  const want = location.hash.slice(1);
+  if (CATS.some(c => c.id === want)) $('filt').querySelector(`[data-f="${want}"]`).click();
+
+  // Archive
+  const A = [
+    ['interior','Interiors',1,'sheet-A-master-bathroom','Master Bathroom','Marble master bathroom with brass fixtures and a walnut vanity.'],
+    ['interior','Interiors',1,'sheet-B-drawing-room','Drawing Room','Render, furniture layout and wall elevations on one sheet.'],
+    ['interior','Interiors',1,'sheet-C-dining-room','Dining Room','Fitted joinery and a glass screen, shown as render plus details.'],
+    ['interior','Interiors',1,'sheet-D-bedroom-lounge','Bedroom & Lounge','Classical mouldings, gilded detailing and a soft warm palette.'],
+    ['sections','Cross sections',0,'sections-lounge','Lounge Section Board','Plan, four wall elevations, ceiling plan and render views.'],
+    ['sections','Cross sections',0,'sections-suite','Suite Section Board','TV wall, wardrobe and bed-wall elevations with a top-view render.'],
+    ['sections','Cross sections',0,'sections-bedroom-1','Bedroom Section Board I','Plan, headboard, TV and wardrobe elevations with finishes.'],
+    ['sections','Cross sections',0,'sections-bedroom-2','Bedroom Section Board II','A contrasting wall treatment and its full elevation set.'],
+    ['sections','Cross sections',0,'sections-lounge-2','Lounge Section Board II','Ceiling plan, stair detail and a render view for sign-off.'],
+    ['sections','Cross sections',0,'bedroom-topview','Bedroom Top View','Top-down render explaining furniture and circulation.'],
+    ['flats','Flats',0,'flat-4bhk-cutaway','4 BHK Flat Cutaway','Furnished cutaway of a 1,782 sq ft four-bedroom flat.'],
+    ['flats','Flats',0,'flat-typical-floor','Typical Floor Plan','2, 3 and 4 BHK mix, lift core and area schedule.'],
+    ['flats','Flats',0,'flat-2bhk-cutaway','2 BHK Flat Cutaway','Compact 2 BHK unit as a furnished cutaway.'],
+    ['flats','Flats',0,'flat-2bhk-plan','2 BHK Furnished Plan','Furnished plan with room dimensions and balcony.'],
+    ['commercial','Commercial',0,'commercial-arcade-plan','Shopping Arcade Plan','Shop units from 85 to 790 sq ft, lobby, lifts and ramp.'],
+    ['commercial','Commercial',0,'mosque-plan','Mosque Ground Floor Plan','Prayer hall, verandah and court with capacities.'],
+    ['landscape','Landscape',0,'park-funland-concept','Fun Land Concept','Zoo, fun land and pools with eleven zones.'],
+    ['landscape','Landscape',0,'park-promenade','Promenade Park','Fountains, lawns, kiosks and sculpture along a main road.'],
+    ['landscape','Landscape',0,'township-scheme','Township Scheme','Residential and commercial plotting with area schedule.']
+  ];
+  const list = A.map(a => ({ src: 'img/' + a[3] + '.jpg', title: a[4], cat: a[1], text: a[5] }));
+  $('arch').innerHTML = A.map((a, i) => `<button class="rv" data-c="${a[0]}" data-i="${i}"><div class="im${a[2] ? ' cover' : ''}"><img loading="lazy" src="img/${a[3]}.jpg" alt="${a[4]}"></div><b>${a[4]}</b><small>${a[5]}</small></button>`).join('');
+  $('arch').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const vis = [...$('arch').children].filter(x => !x.classList.contains('hide')).map(x => +x.dataset.i);
+    lbOpen(vis.map(i => list[i]), vis.indexOf(+b.dataset.i));
+  });
+  $('afilt').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    [...$('afilt').children].forEach(x => x.classList.toggle('on', x === b));
+    [...$('arch').children].forEach(c => c.classList.toggle('hide', b.dataset.f !== 'all' && c.dataset.c !== b.dataset.f));
+  });
+
+  initReveal();
+}
+</script>
+</body>
+</html>
