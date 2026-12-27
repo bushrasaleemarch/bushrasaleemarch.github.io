@@ -6,7 +6,7 @@ const $ = id => document.getElementById(id);
 // The icons on every page update from this one list.
 const SOCIAL = [
   ['Instagram', '#'],
-  ['Pinterest', '#'],
+  ['Pinterest', 'https://www.pinterest.com/arbushrasaleem/'],
   ['LinkedIn', '#'],
   ['Email', 'mailto:bushra1sk@gmail.com']
 ];
