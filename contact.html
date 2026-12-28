@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Work with me | Ar. Bushra Saleem</title>
-<meta name="description" content="Hire Ar. Bushra Saleem for interior design, 3D renders, AutoCAD drawings and presentation boards. Contact by email, phone or Fiverr.">
+<meta name="description" content="Hire Ar. Bushra Saleem for interior design, 3D renders, AutoCAD drawings and presentation boards. Contact by email or Fiverr.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
@@ -43,7 +43,6 @@
   initChrome();
   const W = [
     ['Email', CONTACT.email, 'mailto:' + CONTACT.email, 'Project enquiries and custom quotes'],
-    ['Phone &amp; WhatsApp', CONTACT.phone, CONTACT.whatsapp, 'Call or message to discuss your project'],
     ['Fiverr', 'ar_bushrasaleem', CONTACT.fiverr, 'Renders, drawings and presentation packages']
   ];
   $('ways').innerHTML = W.map(w => `<a class="way rv" href="${w[2]}"${w[2].startsWith('http') ? ' target="_blank" rel="noopener"' : ''}><small>${w[0]}</small><b>${w[1]}</b>${ARROW}<em>${w[3]}</em></a>`).join('');

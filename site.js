@@ -8,12 +8,10 @@ const SOCIAL = [
   ['Instagram', '#'],
   ['Pinterest', 'https://www.pinterest.com/arbushrasaleem/'],
   ['LinkedIn', 'https://www.linkedin.com/in/ar-bushra-saleem-a6b709374/'],
-  ['Email', 'mailto:bushra1sk@gmail.com']
+  ['Email', 'mailto:ar.bushrasaleem@gmail.com']
 ];
 const CONTACT = {
-  email: 'bushra1sk@gmail.com',
-  phone: '+92 306 3520580',
-  whatsapp: 'https://wa.me/923063520580',
+  email: 'ar.bushrasaleem@gmail.com',
   fiverr: 'https://www.fiverr.com/ar_bushrasaleem'
 };
 // ================================
@@ -39,7 +37,6 @@ function initChrome() {
     ${/contact\.html$/.test(location.pathname) ? "" : `<a class="cta" href="contact.html">Let's create something <em>meaningful.</em></a>`}
     <div class="fcols">
       <div><small>Email</small><a class="v" href="mailto:${CONTACT.email}">${CONTACT.email}</a></div>
-      <div><small>Phone &amp; WhatsApp</small><a class="v" href="${CONTACT.whatsapp}" target="_blank" rel="noopener">${CONTACT.phone}</a></div>
       <div><small>Hire me on Fiverr</small><a class="v" href="${CONTACT.fiverr}" target="_blank" rel="noopener">fiverr.com/ar_bushrasaleem</a></div>
       <div><small>Follow</small><div class="social">${socialHTML()}</div></div>
     </div>
