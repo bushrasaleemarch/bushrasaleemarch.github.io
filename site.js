@@ -7,7 +7,7 @@ const $ = id => document.getElementById(id);
 const SOCIAL = [
   ['Instagram', '#'],
   ['Pinterest', 'https://www.pinterest.com/arbushrasaleem/'],
-  ['LinkedIn', '#'],
+  ['LinkedIn', 'https://www.linkedin.com/in/ar-bushra-saleem-a6b709374/'],
   ['Email', 'mailto:bushra1sk@gmail.com']
 ];
 const CONTACT = {
